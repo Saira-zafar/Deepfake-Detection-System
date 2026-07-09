@@ -1,103 +1,52 @@
-# Deepfake Detection System
+# AI Deepfake Research
 
-> A deep learning-based system for detecting manipulated (deepfake) images and video, developed with a focus on AI robustness, misinformation risk mitigation, and responsible AI deployment.
-
-[![Status](https://img.shields.io/badge/status-in%20progress-yellow)](#)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](#)
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Motivation: Why This Matters for AI Safety](#motivation-why-this-matters-for-ai-safety)
-- [Approach](#approach)
-- [Tech Stack](#tech-stack)
-- [Repository Structure](#repository-structure)
-- [Getting Started](#getting-started)
-- [Dataset](#dataset)
-- [Evaluation](#evaluation)
-- [Limitations & Future Work](#limitations--future-work)
-- [Author](#author)
+> A research write-up examining AI-generated deepfake media — the techniques behind it, the risks it introduces, and current approaches to detection and mitigation — viewed through an AI safety and responsible AI lens.
 
 ---
 
 ## Overview
 
-This project implements a system for detecting deepfake (AI-manipulated) images and video content. As generative AI models become more capable of producing convincing synthetic media, the ability to reliably detect manipulated content is an increasingly important safeguard against misinformation, identity fraud, and erosion of trust in digital media.
+Deepfakes are synthetic media — video, images, or audio — generated or altered by AI to convincingly depict people saying or doing things they never actually said or did. This research examines the technology from three angles: how it's built, why it's a growing safety concern, and what's being done to detect and counter it.
 
-The system analyzes visual artifacts, inconsistencies, and statistical patterns that distinguish AI-generated or manipulated content from authentic footage, using a deep learning classifier trained on real and fake media samples.
+## How Deepfakes Are Made
 
-## Motivation: Why This Matters for AI Safety
+Most deepfake systems rely on one of a few generative approaches:
 
-Deepfakes sit at the intersection of several AI safety concerns:
+- **Autoencoders** — a shared encoder learns a compressed representation of faces, and separate decoders reconstruct a target face using another person's expressions and movements. This is the classic "face-swap" technique.
+- **Generative Adversarial Networks (GANs)** — a generator network creates fake images while a discriminator network learns to spot fakes; the two improve together until the generator produces highly realistic output.
+- **Diffusion models** — newer generative models that iteratively refine noise into an image, now increasingly used for high-fidelity face and voice synthesis.
+- **Voice cloning** — separate audio-focused models (e.g. based on WaveNet-style or transformer architectures) that clone a speaker's voice from limited samples, often paired with video deepfakes for full audio-visual manipulation.
 
-- **Misuse risk** — synthetic media can be weaponized for disinformation, fraud, and non-consensual content, making detection an important defensive capability.
-- **Robustness** — detection models must generalize across generation methods, compression artifacts, and adversarial evasion attempts, raising core robust-ML questions.
-- **Societal trust** — as generative models improve, reliable provenance and detection tools become part of the broader responsible-AI and governance toolkit for maintaining trust in digital information.
+## Why This Matters (Risks)
 
-This project was motivated by an interest in the practical, applied side of AI risk mitigation — building tools that help defend against harms enabled by increasingly capable generative models.
+- **Disinformation and political manipulation** — fabricated statements from public figures can spread rapidly before being debunked.
+- **Fraud and impersonation** — voice-cloned calls and video impersonation have already been used in financial scams and social engineering attacks.
+- **Non-consensual content** — deepfake technology has been widely misused to create non-consensual explicit imagery, disproportionately targeting women.
+- **Erosion of trust** — as convincing fakes become easier to produce, the broader public's trust in authentic video/audio evidence declines — sometimes called the "liar's dividend," where real footage can be dismissed as fake.
 
-## Approach
+These risks make deepfakes a clear example of **dual-use AI risk**: the same generative advances that power film, gaming, and accessibility tools also lower the barrier to large-scale deception.
 
-1. **Data preparation** — collect and preprocess real and deepfake image/video samples, extracting frames and normalizing input.
-2. **Feature extraction** — identify visual artifacts commonly introduced by generative/face-swap models (blending boundaries, unnatural textures, temporal inconsistencies in video).
-3. **Model training** — train a CNN-based classifier (e.g., XceptionNet / EfficientNet-style architecture) to distinguish real vs. fake samples.
-4. **Evaluation** — assess accuracy, precision/recall, and generalization across different deepfake generation techniques not seen during training.
-5. **Robustness checks** — test performance under compression, resizing, and other real-world degradations to understand failure modes.
+## Detection & Mitigation Approaches
 
-## Tech Stack
+- **Artifact-based detection** — CNN classifiers trained to spot subtle visual inconsistencies: unnatural blinking, blending boundaries, lighting mismatches, or inconsistent head pose.
+- **Temporal/behavioral analysis** — for video, models look at frame-to-frame consistency and biometric behavior patterns (e.g., natural micro-expressions) that are hard for generators to replicate perfectly.
+- **Frequency-domain analysis** — GAN-generated images often leave detectable statistical artifacts in the frequency domain, even when invisible to the human eye.
+- **Provenance and watermarking** — rather than detecting fakes after the fact, some approaches focus on cryptographically signing authentic media at capture time (e.g., the C2PA content-provenance standard).
+- **Explainable AI (XAI)** — tools like SHAP or Grad-CAM are increasingly used to show *why* a detector flagged something, which matters for building trust in automated moderation decisions.
 
-- **Language:** Python
-- **Deep Learning:** PyTorch / TensorFlow (CNN-based classification)
-- **Computer Vision:** OpenCV, face detection/alignment (e.g., MTCNN/dlib)
-- **Data Handling:** NumPy, Pandas
-- **Evaluation:** scikit-learn (metrics, confusion matrix)
+## The Ongoing Arms Race
 
-## Repository Structure
+Detection is inherently adversarial: as detectors improve, generation techniques adapt to evade them. This makes deepfake detection a good case study in **robust machine learning** — models need to generalize to generation methods they weren't trained on, not just memorize artifacts from a fixed dataset. It also raises **governance questions**: platform policies, legal frameworks, and provenance standards all need to evolve alongside the technology.
 
-```
-├── data/                  # Real & fake media samples (not committed — see .gitignore)
-├── notebooks/             # Exploratory analysis & experimentation
-├── src/
-│   ├── preprocessing/     # Frame extraction, face detection/alignment, normalization
-│   ├── model/             # CNN architecture & training scripts
-│   ├── evaluation/        # Metrics, robustness testing
-│   └── inference/         # Scripts to run detection on new images/video
-├── requirements.txt
-└── README.md
-```
+## Relevance to AI Safety
 
-## Getting Started
-
-```bash
-# Clone the repository
-git clone https://github.com/Shiza/deepfake-detection.git
-cd deepfake-detection
-
-# Create a virtual environment
-python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-## Dataset
-
-> Add details here on the dataset(s) used — e.g., FaceForensics++, Celeb-DF, DFDC, or a custom-collected set — along with licensing notes and any preprocessing steps.
-
-## Evaluation
-
-> Add your actual results here — accuracy, precision/recall, ROC-AUC, and how the model performs on deepfake types/generators it wasn't trained on.
-
-## Limitations & Future Work
-
-- Detection accuracy can degrade against novel generation techniques not represented in training data.
-- Real-world deployment would need continuous retraining as generative models evolve (an arms-race dynamic common in adversarial ML).
-- Future work: adversarial robustness testing, multi-modal detection (audio + video), and explainability tools (e.g., Grad-CAM) to show *why* a sample was flagged.
+This topic sits squarely at the intersection of several AI safety themes: **misuse risk** (dual-use generative technology), **robustness** (detectors generalizing under adversarial pressure), and **governance** (policy and provenance standards needed to manage the technology responsibly at scale).
 
 ## Author
 
 **Saira Zafar**
 Computer Systems Engineering, University of Engineering & Technology, Peshawar
+
+## References
+
+> This section needs your actual citations from the paper — the sources you researched to write it. I can't add these without seeing the document, since fabricating references would misrepresent your work.
