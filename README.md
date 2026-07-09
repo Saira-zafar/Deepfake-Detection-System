@@ -72,7 +72,7 @@ This project was motivated by an interest in the practical, applied side of AI r
 
 ```bash
 # Clone the repository
-git clone https://github.com/<your-username>/deepfake-detection.git
+git clone https://github.com/Shiza/deepfake-detection.git
 cd deepfake-detection
 
 # Create a virtual environment
